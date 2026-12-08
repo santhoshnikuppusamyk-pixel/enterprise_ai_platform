@@ -12,6 +12,8 @@ from sqlalchemy import (
 
     String,
 
+    Text,
+
     UniqueConstraint,
 
     func,
@@ -197,6 +199,138 @@ class TenantRecord(Base):
         DateTime(timezone=True),
 
         server_default=func.now(),
+
+        onupdate=func.now(),
+
+        nullable=False,
+
+    )
+
+class ConnectorConnection(Base):
+
+    __tablename__ = "connector_connections"
+
+    __table_args__ = (
+
+        UniqueConstraint(
+
+            "tenant_id",
+
+            "provider",
+
+            name="uq_connector_tenant_provider",
+
+        ),
+
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+
+        UUID(as_uuid=True),
+
+        primary_key=True,
+
+        default=uuid.uuid4,
+
+    )
+
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+
+        UUID(as_uuid=True),
+
+        ForeignKey("tenants.id"),
+
+        nullable=False,
+
+        index=True,
+
+    )
+
+    provider: Mapped[str] = mapped_column(
+
+        String(50),
+
+        nullable=False,
+
+    )
+
+    external_account_id: Mapped[str | None] = mapped_column(
+
+        String(255),
+
+        nullable=True,
+
+    )
+
+    access_token_encrypted: Mapped[str] = mapped_column(
+
+        Text,
+
+        nullable=False,
+
+    )
+
+    refresh_token_encrypted: Mapped[str | None] = mapped_column(
+
+        Text,
+
+        nullable=True,
+
+    )
+
+    token_expires_at: Mapped[datetime | None] = mapped_column(
+
+        DateTime(timezone=True),
+
+        nullable=True,
+
+    )
+
+    scopes: Mapped[dict] = mapped_column(
+
+        JSONB,
+
+        nullable=False,
+
+        server_default=text("'{}'::jsonb"),
+
+    )
+
+    status: Mapped[str] = mapped_column(
+
+        String(30),
+
+        nullable=False,
+
+        server_default=text("'connected'"),
+
+    )
+
+    last_sync_at: Mapped[datetime | None] = mapped_column(
+
+        DateTime(timezone=True),
+
+        nullable=True,
+
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+
+        DateTime(timezone=True),
+
+        server_default=func.now(),
+
+        nullable=False,
+
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+
+        DateTime(timezone=True),
+
+        server_default=func.now(),
+
+        onupdate=func.now(),
 
         nullable=False,
 

@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     ollama_model: str = "llama3.2:1b"
 
     jwt_secret: str
+    connector_encryption_key: str = ""
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 30
 

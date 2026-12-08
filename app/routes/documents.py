@@ -39,7 +39,7 @@ from app.db.mongo import database
 from app.db.postgres import get_db, set_tenant_context
 
 
-from app.services.ingestion import process_document
+from app.worker import process_uploaded_document
 
 
 
@@ -90,7 +90,16 @@ async def upload_document(
     if extension not in ALLOWED_EXTENSIONS:
 
 
-        raise HTTPException(status_code=400, detail="Unsupported file type")
+        raise HTTPException(
+
+
+            status_code=400,
+
+
+            detail="Unsupported file type",
+
+
+        )
 
 
 
@@ -101,14 +110,32 @@ async def upload_document(
     if not content:
 
 
-        raise HTTPException(status_code=400, detail="Empty file")
+        raise HTTPException(
+
+
+            status_code=400,
+
+
+            detail="Empty file",
+
+
+        )
 
 
 
     if len(content) > MAX_FILE_SIZE:
 
 
-        raise HTTPException(status_code=413, detail="Maximum file size is 10 MB")
+        raise HTTPException(
+
+
+            status_code=413,
+
+
+            detail="Maximum file size is 10 MB",
+
+
+        )
 
 
 
@@ -158,6 +185,9 @@ async def upload_document(
 
 
             "sha256": file_hash,
+
+
+            "status": existing_record.data.get("status"),
 
 
             "duplicate": True,
@@ -232,7 +262,7 @@ async def upload_document(
             "mongo_id": str(mongo_result.inserted_id),
 
 
-            "status": "uploaded",
+            "status": "queued",
 
 
         },
@@ -256,10 +286,7 @@ async def upload_document(
     try:
 
 
-        processing_result = await asyncio.to_thread(
-
-
-            process_document,
+        task = process_uploaded_document.delay(
 
 
             tenant_id,
@@ -268,91 +295,14 @@ async def upload_document(
             document_id,
 
 
-            filename,
-
-
-            content,
-
-
         )
-
-
-
-        # Restore tenant context after the previous commit.
-
-
-        await set_tenant_context(db, tenant_id)
-
-
-
-        record.data = {
-
-
-            **record.data,
-
-
-            "status": "processed",
-
-
-            "total_chunks": processing_result["total_chunks"],
-
-
-            "indexed_chunks": processing_result["indexed_chunks"],
-
-
-            "extracted_characters": processing_result["extracted_characters"],
-
-
-        }
-
-
-
-        await db.commit()
-
-
-
-        return {
-
-
-            "message": "Document uploaded and processed successfully",
-
-
-            "document_id": document_id,
-
-
-            "filename": filename,
-
-
-            "sha256": file_hash,
-
-
-            "size": len(content),
-
-
-            **processing_result,
-
-
-            "duplicate": False,
-
-
-        }
 
 
 
     except Exception:
 
 
-        await db.rollback()
-
-
-
-        # Restore tenant context before updating the failed status.
-
-
         await set_tenant_context(db, tenant_id)
-
-
-        await db.refresh(record)
 
 
 
@@ -362,10 +312,16 @@ async def upload_document(
             **record.data,
 
 
-            "status": "processing_failed",
+            "status": "queue_failed",
 
 
-            "processing_error": "Document extraction or indexing failed",
+            "processing_error": (
+
+
+                "Unable to queue document processing"
+
+
+            ),
 
 
         }
@@ -376,25 +332,56 @@ async def upload_document(
 
 
 
-        return {
+        raise HTTPException(
 
 
-            "message": "Document uploaded, but processing failed",
+            status_code=503,
 
 
-            "document_id": document_id,
+            detail=(
 
 
-            "filename": filename,
+                "Document uploaded but processing "
 
 
-            "status": "processing_failed",
+                "could not be queued"
 
 
-            "duplicate": False,
+            ),
 
 
-        }
+        )
+
+
+
+    return {
+
+
+        "message": "Document uploaded and queued for processing",
+
+
+        "document_id": document_id,
+
+
+        "filename": filename,
+
+
+        "sha256": file_hash,
+
+
+        "size": len(content),
+
+
+        "status": "queued",
+
+
+        "task_id": task.id,
+
+
+        "duplicate": False,
+
+
+    }
 
 
 

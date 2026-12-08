@@ -9,6 +9,7 @@ from app.routes.documents import router as documents_router
 
 from app.auth.routes import router as auth_router
 from app.routes.rag import router as rag_router
+from app.routes.jira import router as jira_router
 
 app = FastAPI(
 
@@ -26,6 +27,7 @@ app.include_router(auth_router)
 
 app.include_router(documents_router)
 app.include_router(rag_router)
+app.include_router(jira_router)
 
 @app.get("/", tags=["operations"])
 
