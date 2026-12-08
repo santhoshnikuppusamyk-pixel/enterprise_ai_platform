@@ -1,0 +1,17 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.py[cod]
+.DS_Store
+
+reset_test_user.py
+rag_test*.txt
+*.log
+

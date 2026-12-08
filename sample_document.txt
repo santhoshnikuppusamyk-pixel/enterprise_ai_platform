@@ -1,0 +1,4 @@
+Enterprise AI Platform
+
+Document Processing Test
+This platform supports multi-tenant document ingestion and knowledge management.
