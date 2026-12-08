@@ -1,49 +1,113 @@
- 
 Multi-Tenant Enterprise AI Operations & Knowledge Platform
-A containerized, multi-tenant enterprise knowledge platform for secure document management, semantic search, retrieval-augmented generation (RAG), and SaaS integration foundations.
+A containerized, multi-tenant enterprise AI platform for secure knowledge management, document processing, semantic search, Retrieval-Augmented Generation (RAG), AI agent orchestration, human approval workflows, and enterprise SaaS integration foundations.
 
-Built using FastAPI, PostgreSQL, MongoDB, Redis, Qdrant, Celery, and Ollama.
+Built with FastAPI, PostgreSQL, MongoDB, Redis, Qdrant, Celery, and Ollama.
 
 1. Technology Stack
-Backend: Python 3.11+, FastAPI
-Authentication: JWT authentication
-Relational Database: PostgreSQL, SQLAlchemy, Alembic
-Tenant Isolation: PostgreSQL Row-Level Security (RLS)
-Document Storage: MongoDB
-Vector Database: Qdrant
-Background Processing: Redis and Celery
-AI Integration: Ollama
-Testing: Pytest and pytest-cov
-Deployment: Docker Compose
+Component
+
+Technology
+
+Backend
+
+Python 3.11+, FastAPI
+
+Authentication
+
+JWT
+
+Relational Database
+
+PostgreSQL, SQLAlchemy
+
+Database Migrations
+
+Alembic
+
+Tenant Isolation
+
+PostgreSQL Row-Level Security
+
+Document Storage
+
+MongoDB
+
+Vector Database
+
+Qdrant
+
+Background Processing
+
+Redis, Celery
+
+AI Integration
+
+Ollama
+
+API Documentation
+
+Swagger, ReDoc
+
+Containerization
+
+Docker, Docker Compose
+
+Testing Framework
+
+Pytest, pytest-cov
+
 2. Implemented Features
 Authentication and Multi-Tenancy
 User registration and login
 JWT-based authentication
-Tenant-aware database access
-PostgreSQL Row-Level Security policies
-Tenant-isolated records
+Tenant-aware database operations
+PostgreSQL Row-Level Security (RLS)
+Tenant-isolated database records
+Protected API endpoints
 Document Management
 Document upload and storage
 PDF, DOCX, XLSX, CSV, TXT, and HTML support
 Document text extraction
 Configurable text chunking with overlap
 Background document processing
+Tenant-aware document handling
 Enterprise Search and RAG
 Qdrant vector indexing
 Semantic search
 BM25 keyword search
 Search result fusion and reranking
-RAG question answering
+Retrieval-Augmented Generation
 Source references in responses
 Ollama model integration
-SaaS Connector Foundations
+AI Agent Orchestration
+Specialized knowledge and operations agents
+General-purpose agent
+Agent orchestration workflow
+Enterprise operation approval requests
+Persistent approval records in PostgreSQL
+Approve and reject workflow
+Tenant-scoped approval management
+Enterprise Integrations
 Jira REST API client
 Jira connection testing
 Jira project retrieval
 Jira issue retrieval with pagination
-Retry handling for rate limits and temporary service errors
-Fernet-based token encryption utility
-Tenant-scoped connector connection database model
+Retry handling for temporary service errors and rate limits
+Salesforce OAuth integration foundation
+HubSpot OAuth integration foundation
+Encrypted connector credential utility
+Tenant-scoped connector connection model
+Security and Monitoring Foundations
+Input validation and security utilities
+Audit logging
+API rate-limiting utility
+Webhook signature verification
+Environment-based configuration
+PostgreSQL Row-Level Security policies
+Evaluation
+Golden dataset for RAG evaluation
+Optional RAGAS evaluation runner
+Pytest-based test suite
 3. System Architecture
 Component
 
@@ -55,7 +119,7 @@ REST API and application logic
 
 PostgreSQL
 
-Users, tenants, and relational records
+Users, tenants, connector records, and agent approvals
 
 MongoDB
 
@@ -63,7 +127,7 @@ Uploaded document storage
 
 Qdrant
 
-Vector embeddings and semantic search
+Vector storage and semantic search
 
 Redis
 
@@ -71,24 +135,35 @@ Background task broker
 
 Celery
 
-Asynchronous document processing
+Asynchronous processing
 
 Ollama
 
 Local language model inference
 
-Jira Connector
+Jira
 
-Jira REST API integration foundation
+Enterprise project management integration
+
+Salesforce
+
+CRM integration foundation
+
+HubSpot
+
+CRM integration foundation
 
 4. Project Structure
 enterprise_ai_platform/
 ├── app/
+│   ├── agents/
 │   ├── auth/
 │   ├── connectors/
 │   ├── db/
 │   ├── routes/
 │   ├── services/
+│   ├── security/
+│   ├── evaluation/
 │   ├── worker.py
 │   ├── config.py
 │   └── main.py
@@ -105,19 +180,20 @@ Docker Desktop with Docker Compose
 Python 3.11+
 Git
 Ollama for local LLM inference
+Required environment variables and service configuration
 6. Installation and Configuration
 Clone the repository:
 
 git clone https://github.com/santhoshnikuppusamyk-pixel/enterprise_ai_platform.git
 cd enterprise_ai_platform
-Create the environment file:
+Create the environment file.
 
-Windows PowerShell
+Windows PowerShell:
 
 Copy-Item .env.example .env
-Configure the required environment variables in .env.
+Configure the required environment variables in .env, including database connection strings, JWT secret, service URLs, and optional integration credentials.
 
-Use strong, unique secrets for local configuration. Never commit .env or expose API credentials.
+Use strong, unique secrets. Never commit .env or expose API credentials.
 
 7. Run with Docker Compose
 Build and start the services:
@@ -129,28 +205,36 @@ docker compose ps
 Apply database migrations:
 
 docker compose exec api alembic upgrade head
-8. API Endpoints
-Once the application is running:
+View application logs:
 
-Endpoint
+docker compose logs -f api
+8. API Documentation
+After starting the application, access:
+
+Resource
+
+URL
+
+Application
+
+http://localhost:8000/
+
+Health Check
+
+http://localhost:8000/health
+
+Swagger UI
+
+http://localhost:8000/docs
+
+ReDoc
+
+http://localhost:8000/redoc
+
+Main API Route Groups
+Route
 
 Purpose
-
-/
-
-Application information
-
-/health
-
-Service health check
-
-/docs
-
-Interactive Swagger documentation
-
-/redoc
-
-ReDoc API documentation
 
 /auth/register
 
@@ -164,6 +248,10 @@ User login
 
 Current authenticated user
 
+/documents/
+
+Document management
+
 /documents/upload
 
 Upload documents
@@ -172,21 +260,42 @@ Upload documents
 
 Search documents
 
-/connectors/jira/test
+/rag/query
 
-Test Jira connectivity
+RAG question answering
 
-/connectors/jira/projects
+/agents/run
 
-Retrieve Jira projects
+Execute an AI agent workflow
 
-/connectors/jira/issues
+/agents/approvals
 
-Retrieve Jira issues
+Retrieve pending approvals
+
+/connectors/jira/
+
+Jira integration operations
+
+/connectors/salesforce/
+
+Salesforce integration foundation
+
+/connectors/hubspot/
+
+HubSpot integration foundation
+
+Refer to Swagger documentation for available methods, request formats, authentication requirements, and additional routes.
 
 Protected endpoints require JWT authentication.
 
-9. Testing
+9. Database Migrations
+Apply all migrations:
+
+py -m alembic upgrade head
+Check the current migration:
+
+py -m alembic current
+10. Testing
 Install dependencies:
 
 py -m pip install -r requirements.txt
@@ -196,32 +305,43 @@ py -m pytest -q
 Run coverage:
 
 py -m pytest -q --cov=app --cov-report=term-missing
-10. Current Limitations and Future Enhancements
-The repository represents an assessment implementation and requires further work before production deployment.
+11. Current Limitations and Future Enhancements
+This project is an assessment implementation and requires additional validation and hardening before production deployment.
 
-Planned enhancements include:
+Potential enhancements include:
 
-Complete Jira OAuth authorization and refresh-token lifecycle
-HubSpot and Salesforce integrations
-Persistent connector credential management and synchronization workflows
-Agent orchestration and human approval workflows
-Webhook integrations
-RAG evaluation and benchmarking
-AWS deployment and monitoring
-Production-scale load and security testing
-The current Jira integration provides bearer-token-based REST API operations; it does not yet implement the complete OAuth lifecycle.
+Complete OAuth authorization and token refresh lifecycle for SaaS connectors
+Production-ready Salesforce and HubSpot synchronization
+Distributed rate limiting
+Advanced agent execution and approval policies
+Expanded webhook event processing
+Comprehensive RAG evaluation and benchmarking
+Cloud deployment and centralized monitoring
+Production-scale performance and security testing
+Third-party OAuth integrations require valid provider credentials, application configuration, and callback URLs. Their complete live authorization workflows have not been verified as production-ready.
 
-11. Security Considerations
+12. Security Considerations
 JWT-based authentication
 Tenant-level database isolation using PostgreSQL RLS
-Encrypted token utility using Fernet
+Encrypted connector token utility
 Environment-based configuration
-No committed application secrets
-Review permissions, credentials, tenant isolation, and deployment settings before production use.
+Webhook signature verification
+Audit logging and security utilities
+No application secrets should be committed to the repository
+Additional security reviews, load testing, and deployment hardening are required before production use.
 
-12. Repository
-GitHub: https://github.com/santhoshnikuppusamyk-pixel/enterprise_ai_platform
+13. Repository
+GitHub:
+https://github.com/santhoshnikuppusamyk-pixel/enterprise_ai_platform
 
-API Documentation: http://localhost:8000/docs
+API Documentation:
+http://localhost:8000/docs
 
-Health Check: http://localhost:8000/health
+Health Check:
+http://localhost:8000/health
+
+Project: Multi-Tenant Enterprise AI Operations & Knowledge Platform
+Backend: FastAPI
+Language: Python
+Deployment: Docker Compose
+
