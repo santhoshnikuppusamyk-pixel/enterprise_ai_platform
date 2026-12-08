@@ -1,4 +1,3 @@
-
 import asyncio
 
 from typing import Any
@@ -7,9 +6,13 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from pydantic import BaseModel, Field
 
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.auth.routes import get_current_user
 
 from app.db.models import User
+
+from app.db.postgres import get_db
 
 from app.services.vector_store import search_chunks
 
@@ -129,6 +132,8 @@ async def run_agent(
 
     current_user: User = Depends(get_current_user),
 
+    db: AsyncSession = Depends(get_db),
+
 ):
 
     try:
@@ -144,6 +149,8 @@ async def run_agent(
                 "tenant_id": str(current_user.tenant_id),
 
                 "user_id": str(current_user.id),
+
+                "db": db,
 
             },
 
@@ -213,11 +220,15 @@ async def list_approvals(
 
     current_user: User = Depends(get_current_user),
 
+    db: AsyncSession = Depends(get_db),
+
 ):
 
     approvals = await approval_manager.list_pending(
 
-        str(current_user.tenant_id)
+        str(current_user.tenant_id),
+
+        db=db,
 
     )
 
@@ -239,6 +250,8 @@ async def review_approval(
 
     current_user: User = Depends(get_current_user),
 
+    db: AsyncSession = Depends(get_db),
+
 ):
 
     try:
@@ -246,6 +259,8 @@ async def review_approval(
         result = await approval_manager.review(
 
             approval_id,
+
+            db=db,
 
             tenant_id=str(current_user.tenant_id),
 
@@ -290,4 +305,3 @@ async def review_approval(
             detail=str(exc),
 
         ) from exc
-
